@@ -77,3 +77,17 @@ pre{text-align:left;background:#02040c;color:#8fffb0;border-top:14px solid #2a33
 .slot span{display:block;opacity:.75}
 .slot.full{border:2px solid #3f8;box-shadow:0 0 25px #3f8}
 .slot.full span{opacity:1;animation:ride .6s}
+.arena{display:flex;flex-wrap:wrap;justify-content:center;gap:1em;margin:1em 0}
+.node{width:8.5em;height:8.5em;font:inherit;font-size:1em;color:#fff;border:3px solid #ff3b30;border-radius:50%;background:radial-gradient(#ff3b3088,#3d0505);box-shadow:0 0 22px #ff3b30;cursor:pointer;transition:.2s;animation:float 3s ease-in-out infinite alternate}
+.node:nth-child(even){animation-delay:-1.5s}
+.node:hover:not(:disabled){scale:1.1}
+.node small{display:block;padding:0 .4em}
+.node.broken{border-color:#3f8;background:#0b3020;box-shadow:0 0 18px #3f8;opacity:.6;animation:none}
+.core{flex-basis:100%;font-size:4em;filter:drop-shadow(0 0 20px #ff3b30);animation:float 1s infinite alternate}
+.core.blown{filter:drop-shadow(0 0 35px #3f8)}
+.orbs{display:flex;flex-wrap:wrap;justify-content:center;gap:1em}
+.orb{min-width:7em;min-height:7em;padding:.6em;border-radius:50%;font:inherit;font-weight:700;color:#fff;border:2px solid #ffb300;background:radial-gradient(circle at 35% 30%,#ffd35a,#a3190f 70%);box-shadow:0 0 20px #ff7a00;cursor:pointer;animation:float 2s ease-in-out infinite alternate}
+.orb.dud{filter:grayscale(1) brightness(.5);animation:none;cursor:not-allowed}
+.orb.fire{animation:fire .8s}
+@keyframes float{to{translate:0 -8px}}
+@keyframes fire{50%{translate:0 -70px;scale:1.4;box-shadow:0 0 70px #fff}}

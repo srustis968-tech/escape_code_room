@@ -23,7 +23,7 @@ const ROOMS = [
   { name: 'The Wrapper Factory', icon: '⚙', help: 'Repair the machine. Drag each part into place (or click it, then click a slot).' },
   { name: 'Memory Maze', icon: '◈', help: 'Flip two cards. Match each term with its meaning.' },
   { name: 'Generic Code Lab', icon: '⎔', help: 'Complete the generic code machine. Drag (or click) an answer into each slot.' },
-  { name: 'Final Firewall', icon: '⛨', help: 'Five questions, 12 seconds each. One mistake restarts the firewall.' }
+  { name: 'Final Firewall', icon: '⛨', help: 'Break all five shields, in any order, to expose the core. Take your time.' }
 ];
 let done, scores, room, q, earned, hinted, busy, gen = 0;
 const reset = () => { done = [0, 0, 0, 0, 0]; scores = [0, 0, 0, 0, 0]; };
@@ -203,30 +203,28 @@ const FINAL = [
   ['Select the correct method', 'Which method gives all the names in enum Apple?', '', ['values()', 'valueOf()', 'intValue()', 'charValue()'], 'The name is plural.', 'values() gives every enum constant in the list.'],
   ['Identify the wrapper', 'Which wrapper type fills the blank?', '______ b = true;\nif (b) System.out.println("b is true");', ['Boolean', 'Character', 'Integer', 'Double'], 'It holds true or false.', 'A Boolean is unboxed automatically inside an if condition.'],
   ['Identify the generic type', 'What is T for the object d?', 'Box<Double> d = new Box<Double>(3.5);', ['Double', 'Box', 'String', 'double'], 'A type argument must be a class.', 'T is the class Double; the value 3.5 is autoboxed.']];
-function firewall() {
-  const [style, text, src, opts, hint, why] = FINAL[q];
+/* Core Breach: pick any shield, fire the right answer at it. No timer, no restart. */
+function firewall(broken = []) {
+  const left = 5 - broken.length;
+  frame(`Shields destroyed: ${broken.length} of 5`, `<div class="arena">${FINAL.map((f, i) => `<button class="node n${i} ${broken.includes(i) ? 'broken' : ''}" ${broken.includes(i) ? 'disabled' : ''}>${broken.includes(i) ? '💥' : '🛡'}<small>${f[0]}</small></button>`).join('')}<div class="core ${left ? '' : 'blown'}">${left ? '🔒' : '🔓'}</div></div>`, '');
+  $('#hint').hidden = true;
+  if (!left) { busy = true; say('The core is exposed!'); return button('ESCAPE', complete); }
+  app.querySelectorAll('.node').forEach((b, i) => b.onclick = () => !busy && breach(i, broken));
+}
+function breach(i, broken) {
+  const [style, text, src, opts, hint, why] = FINAL[i];
   const choices = opts.length === 2 ? opts : shuffle(opts);
-  frame(`Question ${q + 1} of 5: ${style}`, `<div class="bar"></div><p id="time"></p><h3>${text}</h3>${src ? code(src) : ''}${buttons(choices)}`, hint);
-  const fail = lead => {
-    busy = true; $('#hint').hidden = true;
-    flash(false, `${lead} Answer: ${opts[0]}. ${why}`);
-    button('Restart firewall', () => { q = 0; earned = 0; firewall(); });
-  };
+  let missed = false;
+  frame(`${style}: fire the correct energy orb`, `<h3>${text}</h3>${src ? code(src) : ''}<div class="orbs">${choices.map(c => `<button class="opt orb">${c}</button>`).join('')}</div>`, hint);
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (busy) return;
-    if (b.textContent !== opts[0]) return fail('✖ Wrong.');
-    b.classList.add('lit'); solved(10, why, () => ++q < 5 ? firewall() : complete());
+    if (b.textContent !== opts[0]) {
+      missed = true; b.disabled = true; b.classList.add('dud');
+      return flash(false, '✖ The shield reflected that shot. Try another orb.');
+    }
+    b.classList.add('lit', 'fire'); beep([1200, 600, 200], 'sawtooth', .07);
+    solved(missed ? 0 : 10, why, () => firewall([...broken, i]));
   });
-  let left = 12;
-  const tick = () => {
-    if (busy) return;
-    $('#time').textContent = left + ' seconds left';
-    $('.bar').style.transform = `scaleX(${left / 12})`;
-    if (!left) return fail('⏱ Time is up.');
-    if (left <= 3) sfx.tick();
-    left--; later(tick, 1000);
-  };
-  tick();
 }
 
 function celebrate(n) {
